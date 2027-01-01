@@ -98,7 +98,7 @@ input,select,textarea,.field input,.field select,.field textarea{font-size:16px}
 </head><body>
 <header><div><h1>AAS-ATE SERENJA — PERMIT TO WORK</h1><small>PTW • Isolation • Confined Space Register</small></div><div><small>Şirkət formasına uyğun prototip</small></div></header>
 <div class="wrap no-print">
-<div class="tabs hidden"><button class="active" data-tab="dashboard">← Əsas səhifə</button><button data-tab="create">Yeni PTW</button><button data-tab="register">PTW reyestri</button><button data-tab="isolation">Enerji təcridi</button><button data-tab="confined">Qapalı sahə</button><button data-tab="backup">Arxiv və ehtiyat nüsxə</button></div>
+<div class="tabs hidden"><button class="active" data-tab="dashboard">← Əsas səhifə</button><button data-tab="docs">Sənədlər</button><button data-tab="create">Yeni PTW</button><button data-tab="register">PTW reyestri</button><button data-tab="isolation">Enerji təcridi</button><button data-tab="confined">Qapalı sahə</button><button data-tab="backup">Arxiv və ehtiyat nüsxə</button></div>
 <section id="dashboard" class="tabview">
 <div class="hero">
   <div class="hero-copy"><div class="eyebrow">AAS-ATE SERENJA · HSE CONTROL</div><h2>Permit to Work</h2>
@@ -116,6 +116,7 @@ input,select,textarea,.field input,.field select,.field textarea{font-size:16px}
 <div class="dashboard-grid">
   <div class="panel quick-panel"><div class="panel-heading"><div><span class="eyebrow">QUICK ACCESS</span><h3>Sürətli keçid</h3></div><span class="panel-symbol">↗</span></div>
     <div class="quick-actions">
+      <button type="button" class="quick-card" onclick="showTab('docs')"><span class="quick-icon blue-icon">▤</span><b>Sahə sənədləri</b><small>Checklist, forma və prosedurlar</small></button>
       <button type="button" class="quick-card" onclick="resetForm();showTab('create')"><span class="quick-icon yellow-icon">＋</span><b>Yeni PTW</b><small>Yeni iş icazəsi qeydiyyatı</small></button>
       <button type="button" class="quick-card" onclick="showTab('register')"><span class="quick-icon blue-icon">▤</span><b>PTW reyestri</b><small>Bütün icazələri axtar və izlə</small></button>
       <button type="button" class="quick-card" onclick="showTab('isolation')"><span class="quick-icon">⚡</span><b>Enerji təcridi</b><small>Isolation sertifikatları</small></button>
@@ -140,6 +141,14 @@ input,select,textarea,.field input,.field select,.field textarea{font-size:16px}
 <div class="section-title">3. Nəzarət tədbirləri — şirkət formasındakı siyahı</div><div class="checkgrid" id="controls"></div><div class="field" style="margin-top:10px"><label>Əlavə nəzarət tədbirləri</label><textarea id="otherControls"></textarea></div>
 <div class="section-title">4. Qarşılıqlı tutuşdurulan sertifikatlar</div><div class="grid"><div class="field"><label>4.1 Qapalı Sahəyə giriş üçün icazə nömrəsi</label><input id="cseNo"></div><div class="field"><label>4.2 Enerjinin Təcrid edilməsi sertifikatının nömrəsi</label><input id="isoNo"></div><div class="field"><label>4.3 Qazma İşləri sertifikatının nömrəsi</label><input id="digNo"></div><div class="field"><label>4.4 Digər Sertifikat və İcazə nömrəsi</label><input id="otherCert"></div></div>
 <div class="actions"><button class="btn primary" type="submit">Yadda saxla və çap önizləməsi</button><button class="btn light" type="button" onclick="resetForm()">Təmizlə</button></div></form></div></section>
+<section id="docs" class="tabview hidden"><div class="panel"><h2>Sahə sənədləri</h2>
+<div id="docGroups" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
+<div class="field"><label for="docSearch">Axtarış</label><input id="docSearch" type="search" placeholder="Sənədin adı"></div>
+<p id="docMsg" role="status" class="muted"></p><div id="docList"></div></div>
+<div class="panel"><h3>PDF yüklə</h3>
+<div class="field"><label for="docFile">Fayl (seçilmiş qrupa yüklənəcək)</label><input id="docFile" type="file" accept="application/pdf,.pdf" multiple></div>
+<div class="field"><label for="docSub">Alt qrup (istəyə görə, məsələn: Texnika)</label><input id="docSub" maxlength="60"></div>
+<button type="button" class="btn primary" id="docUp">Yüklə</button></div></section>
 <section id="register" class="tabview hidden"><div class="panel"><h2>İşə icazə reyestri</h2><div class="searchrow"><input id="searchP" placeholder="Nömrə, iş yeri, təsvir, TRA üzrə axtarış" oninput="renderPTW()"><select id="yearP" onchange="renderPTW()"><option value="">Bütün illər</option></select><select id="statusP" onchange="renderPTW()"><option value="">Bütün statuslar</option><option>Live</option><option>Closed</option></select></div><div class="tablewrap"><table><thead><tr><th>№</th><th>PTW No</th><th>Şöbə</th><th>Növ</th><th>Tarix</th><th>İş yeri</th><th>Görülən işin izahı</th><th>Bitmə tarixi</th><th>TRA №</th><th>Status</th><th>Mənbə</th></tr></thead><tbody id="ptwRows"></tbody></table></div><p class="foot" id="ptwFoot"></p></div></section>
 <section id="isolation" class="tabview hidden"><div class="panel"><h2>Enerji təcridi reyestri</h2><input class="searchrow" id="searchI" placeholder="Sertifikat və ya PTW nömrəsi üzrə axtarış" oninput="renderIsolation()"><div class="tablewrap"><table><thead><tr><th>№</th><th>Sertifikat №</th><th>Tarix</th><th>İş yeri</th><th>Təsvir</th><th>Təcrid növü</th><th>PTW №</th><th>Status</th></tr></thead><tbody id="isoRows"></tbody></table></div></div></section>
 <section id="confined" class="tabview hidden"><div class="panel"><h2>Qapalı sahə reyestri</h2><input class="searchrow" id="searchC" placeholder="Sertifikat və ya PTW nömrəsi üzrə axtarış" oninput="renderConfined()"><div class="tablewrap"><table><thead><tr><th>Sertifikat №</th><th>Tarix</th><th>İş yeri</th><th>Təsvir</th><th>Sifariş edən</th><th>Sahə rəhbəri</th><th>PTW №</th><th>Status</th></tr></thead><tbody id="cseRows"></tbody></table></div></div></section>
@@ -167,7 +176,7 @@ async function upload(list){const a=list.filter(p=>p&&p.no);if(a.length)await ap
 async function migrate(){const old=JSON.parse(localStorage.getItem('serenja_ptw_new')||'[]');if(!old.length||localStorage.getItem('serenja_ptw_moved'))return;await upload(old);localStorage.setItem('serenja_ptw_moved','1')}
 async function refresh(){if(!session)return;try{const n=editing&&editing.no;await loadPermits();if(n)editing=newPermits.find(p=>p.no===n)||editing;renderHome();renderPTW()}catch(e){console.warn(e)}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});setInterval(()=>{if(!document.hidden)refresh()},60000);
-function showTab(id){if(editing&&id!=='create')resetForm();if(['dashboard','active','done'].includes(id))renderHome();document.querySelector('.tabs').classList.toggle('hidden',id==='dashboard');window.scrollTo(0,0);document.querySelectorAll('.tabview').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='register')renderPTW();if(id==='isolation')renderIsolation();if(id==='confined')renderConfined()}
+function showTab(id){if(editing&&id!=='create')resetForm();if(['dashboard','active','done'].includes(id))renderHome();document.querySelector('.tabs').classList.toggle('hidden',id==='dashboard');window.scrollTo(0,0);document.querySelectorAll('.tabview').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='docs')loadDocs();if(id==='register')renderPTW();if(id==='isolation')renderIsolation();if(id==='confined')renderConfined()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function dateToday(){let d=new Date(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${d.getFullYear()}-${m}-${day}`}
 function nextNo(date){let d=new Date(date+'T12:00:00'),mm=String(d.getMonth()+1).padStart(2,'0'),yy=String(d.getFullYear()).slice(-2),prefix=`SR-${mm}/${yy}-`;let nums=[...ARCHIVE.ptw.map(x=>x.no),...newPermits.map(x=>x.no)].filter(x=>String(x||'').startsWith(prefix)).map(x=>parseInt(String(x).split('-').pop(),10)).filter(Number.isFinite);return prefix+String(Math.max(0,...nums)+1).padStart(3,'0')}
@@ -299,6 +308,37 @@ function start(){renderHome();ARCHIVE.templates.forEach(t=>{const b=document.cre
 let years=[...new Set(ARCHIVE.ptw.map(x=>String(x.date||'').slice(0,4)).filter(Boolean))].sort();years.forEach(y=>{let o=document.createElement('option');o.value=y;o.textContent=y;$('yearP').append(o)});
 renderPTW();renderIsolation();renderConfined();refreshNo();
 }
+const DOC_GROUPS=[['check','Checklistlər'],['ptw','PTW formaları'],['tra','TRA'],['proc','Prosedurlar'],['carkm','CarKm'],['other','Digər']],BK='site-docs';
+let docGroup='check',docs=[];
+const encName=(n,sub)=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([n,sub])))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')+'.pdf';
+function decName(f){try{return JSON.parse(new TextDecoder().decode(un64(f.slice(0,-4).replace(/-/g,'+').replace(/_/g,'/'))))}catch{return [f,'']}}
+async function store(path,opt={}){if(Date.now()>session.exp)await auth('refresh_token',{refresh_token:session.refresh});
+const r=await fetch(SB_URL+'/storage/v1/'+path,{...opt,headers:{apikey:SB_KEY,Authorization:'Bearer '+session.access,...opt.headers}});if(!r.ok)throw Error('Xəta '+r.status+' '+(await r.text()).slice(0,150));return r}
+async function loadDocs(){const g=docGroup;$('docMsg').textContent='Yüklənir...';$('docList').replaceChildren();docs=[];
+try{const a=await(await store('object/list/'+BK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefix:g,limit:1000})})).json();if(g!==docGroup)return;
+docs=a.filter(x=>x.name.endsWith('.pdf')).map(x=>{const [name,sub]=decName(x.name);return {name,sub,path:g+'/'+x.name}}).sort((x,y)=>x.sub.localeCompare(y.sub,'az')||x.name.localeCompare(y.name,'az'));renderDocs()}
+catch(e){$('docMsg').textContent='Siyahı açılmadı. '+e.message}}
+async function getDoc(d){return URL.createObjectURL(await(await store('object/authenticated/'+BK+'/'+d.path)).blob())}
+async function openDoc(d,print){const touch=matchMedia('(pointer:coarse)').matches,w=(!print||touch)?window.open('','_blank'):null;
+try{const u=await getDoc(d);if(w){w.location=u;return}if(!print||touch){location.href=u;return}
+document.getElementById('docFrame')?.remove();const f=document.createElement('iframe');f.id='docFrame';f.style.cssText='position:fixed;width:1px;height:1px;opacity:0;border:0';f.onload=()=>f.contentWindow.print();f.src=u;document.body.append(f)}
+catch(e){w?.close();alert('Açılmadı: '+e.message)}}
+async function putDoc(path,file){await store('object/'+BK+'/'+path,{method:'POST',headers:{'Content-Type':'application/pdf','x-upsert':'true'},body:file})}
+function renderDocs(){const q=$('docSearch').value.trim().toLocaleLowerCase('az'),list=docs.filter(d=>(d.name+' '+d.sub).toLocaleLowerCase('az').includes(q));
+$('docMsg').textContent=list.length?'':(q?'Axtarışa uyğun sənəd yoxdur.':'Bu qrupda sənəd yoxdur. Aşağıdan PDF yükləyin.');let last='';$('docList').replaceChildren();
+for(const d of list){if(d.sub&&d.sub!==last){const h=document.createElement('h3');h.textContent=d.sub;$('docList').append(h)}last=d.sub;
+const row=document.createElement('div');row.className='row';const t=document.createElement('b');t.textContent=d.name;const acts=document.createElement('div');acts.style.cssText='display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end';
+const add=(text,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.onclick=fn;acts.append(b)};
+add('Aç','btn light',()=>openDoc(d,false));add('Çap et','btn dark',()=>openDoc(d,true));
+add('Əvəz et','btn light',()=>askCode(d.name+' əvəz ediləcək','Fayl seç',()=>{const i=document.createElement('input');i.type='file';i.accept='application/pdf,.pdf';i.onchange=async()=>{try{await putDoc(d.path,i.files[0]);alert('Əvəz edildi.')}catch(e){alert('Əvəz edilmədi: '+e.message)}};
+const go=document.createElement('button');go.type='button';go.className='btn primary';go.textContent='Yeni PDF seç';go.onclick=()=>{go.remove();i.click()};row.append(go)}));
+add('Sil','btn light',()=>askCode(d.name+' silinəcək','Sil',async()=>{try{await store('object/'+BK+'/'+d.path,{method:'DELETE'});loadDocs()}catch(e){alert('Silinmədi: '+e.message)}}));
+row.append(t,acts);$('docList').append(row)}}
+function markGroup(){[...$('docGroups').children].forEach(b=>b.className='btn '+(b.dataset.g===docGroup?'dark':'light'))}
+DOC_GROUPS.forEach(([g,label])=>{const b=document.createElement('button');b.type='button';b.dataset.g=g;b.textContent=label;b.onclick=()=>{docGroup=g;markGroup();loadDocs()};$('docGroups').append(b)});markGroup();
+$('docSearch').oninput=renderDocs;
+$('docUp').onclick=()=>{const files=[...$('docFile').files],sub=$('docSub').value.trim(),g=docGroup;if(!files.length){alert('Əvvəlcə PDF seçin.');return}
+askCode(files.length+' sənəd yüklənəcək','Yüklə',async()=>{$('docUp').disabled=true;try{for(const f of files){if(!/\.pdf$/i.test(f.name))throw Error(f.name+' PDF deyil');await putDoc(g+'/'+encName(f.name.replace(/\.pdf$/i,''),sub),f)}$('docFile').value='';alert('Yükləndi.')}catch(e){alert('Yüklənmədi: '+e.message)}$('docUp').disabled=false;loadDocs()})};
 const lock=document.createElement('div');lock.className='no-print';lock.style.cssText='position:fixed;inset:0;z-index:99;background:#173b5e;display:flex;align-items:center;justify-content:center;padding:20px';
 lock.innerHTML='<form class="panel" style="width:100%;max-width:340px"><h2>Serenja PTW</h2><div class="field"><label for="pw">Parol</label><input id="pw" type="password" required autofocus></div><p id="pwErr" role="alert" style="color:#b42318"></p><button class="btn primary">Daxil ol</button></form>';
 document.body.append(lock);
