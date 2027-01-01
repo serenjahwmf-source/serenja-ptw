@@ -99,10 +99,42 @@ input,select,textarea,.field input,.field select,.field textarea{font-size:16px}
 <header><div><h1>AAS-ATE SERENJA İDARƏ PANELİ</h1><small>PTW və sahə sənədləri</small></div><div><small>Şirkət formasına uyğun prototip</small></div></header>
 <div class="wrap no-print">
 <div class="tabs hidden"><button class="active" data-tab="dashboard">← Əsas səhifə</button><button data-tab="ptw">Serenja PTW</button><button data-tab="docs">Sənədlər</button><button data-tab="create">Yeni PTW</button><button data-tab="register">PTW reyestri</button><button data-tab="isolation">Enerji təcridi</button><button data-tab="confined">Qapalı sahə</button><button data-tab="backup">Arxiv və ehtiyat nüsxə</button></div>
-<section id="dashboard" class="tabview"><div class="panel"><h2>Serenja İdarə Paneli</h2><div class="quick-actions">
-<button type="button" class="quick-card" onclick="showTab('ptw')"><span class="quick-icon yellow-icon">✓</span><b>Serenja PTW</b><small>İş icazələri, təcrid və qapalı sahə</small></button>
-<button type="button" class="quick-card" onclick="showTab('docs')"><span class="quick-icon blue-icon">▤</span><b>Sahə sənədləri</b><small>Checklist, formalar, TRA, CarKm</small></button>
-</div></div></section>
+<style>
+.gates{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.gate{position:relative;overflow:hidden;height:calc(100vh - 150px);min-height:420px;max-height:640px;padding:0;border:0;border-radius:18px;background:#0b192d;color:#fff;text-align:left;font-family:Arial,sans-serif;cursor:pointer;box-shadow:0 10px 30px #0b192d33}
+.gate svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .5s}
+.gate:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#08131ff2 65%)}
+.gate-text{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:26px;display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.gate b{font-size:clamp(30px,3.6vw,48px);line-height:1.05}
+.gate-sub{font-size:17px}
+.gate-chips{display:flex;flex-wrap:wrap;gap:7px}
+.gate-chips i{font-style:normal;font-size:13px;padding:5px 11px;border:1px solid #ffffff66;border-radius:20px;background:#0b192d99}
+.gate-go{margin-top:6px;padding:12px 22px;border-radius:9px;background:#f5b51b;color:#15243a;font-weight:700;font-size:15px}
+.gate:hover svg{transform:scale(1.06)}
+.gate:focus-visible{outline:4px solid #f5b51b;outline-offset:3px}
+@media(max-width:760px){.gates{grid-template-columns:1fr}.gate{height:400px;min-height:0}.gate-text{padding:18px}}
+@media(prefers-reduced-motion:reduce){.gate svg{transition:none}.gate:hover svg{transform:none}}
+</style>
+<section id="dashboard" class="tabview"><div class="gates">
+<button type="button" class="gate" onclick="showTab('ptw')"><svg viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#173b5e"/><stop offset=".6" stop-color="#d9773a"/><stop offset="1" stop-color="#f7c267"/></linearGradient></defs>
+<path d="M0 0H600V600H0Z" fill="url(#sky)"/><circle cx="420" cy="290" r="62" fill="#ffe09a"/>
+<g fill="#21486b"><path d="M25 410V250Q80 220 135 250V410Z"/><path d="M148 410V290Q185 272 222 290V410Z"/><path d="M500 410V180H522V410ZM535 410V230H553V410Z"/></g>
+<g stroke="#0b192d" stroke-width="7" fill="none"><path d="M330 420V105M352 420V105M330 390L352 355L330 320L352 285L330 250L352 215L330 180L352 145L330 115M250 130L341 85L540 130H250M505 130V220"/></g>
+<path d="M480 220H530V248H480Z" fill="#f5b51b"/>
+<path d="M0 405H600V600H0Z" fill="#183049"/>
+<g transform="translate(150 310) scale(1.15)"><path d="M-17 62L-23 125H-9L0 82L9 125H23L17 62Z" fill="#0b192d"/><path d="M-26 5Q0-8 26 5L21 68H-21Z" fill="#f26a21"/><path d="M-23 40H23V49H-23Z" fill="#f4f7d0"/><circle cy="-20" r="15" fill="#c98e68"/><path d="M-20-23Q-18-46 0-46T20-23Z" fill="#f5b51b"/><path d="M-24-24H24V-19H-24Z" fill="#f5b51b"/></g><g transform="translate(265 335) scale(0.95)"><path d="M-17 62L-23 125H-9L0 82L9 125H23L17 62Z" fill="#0b192d"/><path d="M-26 5Q0-8 26 5L21 68H-21Z" fill="#f26a21"/><path d="M-23 40H23V49H-23Z" fill="#f4f7d0"/><circle cy="-20" r="15" fill="#c98e68"/><path d="M-20-23Q-18-46 0-46T20-23Z" fill="#f5b51b"/><path d="M-24-24H24V-19H-24Z" fill="#f5b51b"/></g>
+<g transform="translate(205 345) rotate(-8)"><path d="M0 0H48V64H0Z" fill="#fff"/><path d="M9 16H39M9 29H39M9 42H26" stroke="#657487" stroke-width="4"/><path d="M26 49l7 7 13-17" stroke="#19734b" stroke-width="6" fill="none"/></g>
+<path d="M390 425L410 360L430 425ZM455 425L475 360L495 425Z" fill="#f26a21"/><path d="M401 391H419M466 391H484" stroke="#fff" stroke-width="9"/>
+</svg><span class="gate-text"><b>Serenja PTW</b><span class="gate-sub">Təhlükəsiz iş icazə ilə başlayır</span><span class="gate-chips"><i>İş icazələri</i><i>Enerji təcridi</i><i>Qapalı sahə</i></span><span class="gate-go">PTW bölməsinə keç</span></span></button>
+<button type="button" class="gate" onclick="showTab('docs')"><svg viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<path d="M0 0H600V600H0Z" fill="#cfe0ef"/><path d="M0 390H600V600H0Z" fill="#245b88"/>
+<path d="M95 135H250L285 170H505V420H95Z" fill="#173b5e"/>
+<g transform="translate(125 150) rotate(-10)"><path d="M0 0H180V240H0Z" fill="#fff" stroke="#b7c6d6" stroke-width="2"/><path d="M0 0H180V34H0Z" fill="#245b88"/><path d="M22 66H158M22 92H158M22 118H120" stroke="#aab8c8" stroke-width="8"/></g><g transform="translate(320 120) rotate(9)"><path d="M0 0H180V240H0Z" fill="#fff" stroke="#b7c6d6" stroke-width="2"/><path d="M0 0H180V34H0Z" fill="#b42318"/><path d="M22 66H158M22 92H158M22 118H120" stroke="#aab8c8" stroke-width="8"/><path d="M90 145L135 220H45Z" fill="#f5b51b"/><path d="M90 170v24M90 204v7" stroke="#15243a" stroke-width="7"/></g><g transform="translate(215 165) rotate(-1)"><path d="M0 0H180V240H0Z" fill="#fff" stroke="#b7c6d6" stroke-width="2"/><path d="M0 0H180V34H0Z" fill="#19734b"/><path d="M22 60h18v18H22z" fill="none" stroke="#173b5e" stroke-width="3"/><path d="M26 68l6 7 13-17" fill="none" stroke="#19734b" stroke-width="5"/><path d="M58 69H156" stroke="#aab8c8" stroke-width="8"/><path d="M22 100h18v18H22z" fill="none" stroke="#173b5e" stroke-width="3"/><path d="M26 108l6 7 13-17" fill="none" stroke="#19734b" stroke-width="5"/><path d="M58 109H156" stroke="#aab8c8" stroke-width="8"/><path d="M22 140h18v18H22z" fill="none" stroke="#173b5e" stroke-width="3"/><path d="M26 148l6 7 13-17" fill="none" stroke="#19734b" stroke-width="5"/><path d="M58 149H156" stroke="#aab8c8" stroke-width="8"/><path d="M22 180h18v18H22z" fill="none" stroke="#173b5e" stroke-width="3"/><path d="M26 188l6 7 13-17" fill="none" stroke="#19734b" stroke-width="5"/><path d="M58 189H156" stroke="#aab8c8" stroke-width="8"/></g>
+<path d="M270 148H345V180H270Z" fill="#f5b51b"/>
+<g transform="translate(455 300) rotate(35)"><path d="M0 0H22V120L11 145L0 120Z" fill="#f5b51b"/><path d="M0 0H22V22H0Z" fill="#0b192d"/></g>
+</svg><span class="gate-text"><b>Sahə sənədləri</b><span class="gate-sub">Lazım olan forma bir klik uzaqlıqda</span><span class="gate-chips"><i>Checklist</i><i>Formalar</i><i>TRA</i><i>CarKm</i></span><span class="gate-go">Sənədləri aç</span></span></button>
+</div></section>
 <section id="ptw" class="tabview hidden">
 <div class="hero">
   <div class="hero-copy"><div class="eyebrow">AAS-ATE SERENJA · HSE CONTROL</div><h2>Permit to Work</h2>
