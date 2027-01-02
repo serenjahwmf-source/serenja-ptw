@@ -238,7 +238,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()}
 let curTab='dashboard',tabHist=[];
 function goBack(){showTab(tabHist.pop()||'dashboard',true)}
 function showTab(id,back){if(id==='dashboard')tabHist=[];else if(!back&&id!==curTab)tabHist.push(curTab);curTab=id;if(editing&&id!=='create')resetForm();if(['ptw','active','done'].includes(id))renderHome();document.querySelector('.tabs').classList.toggle('hidden',id==='dashboard');document.querySelectorAll('.tabs button').forEach(x=>x.hidden=['docs','routine'].includes(id)&&!!x.dataset.tab);window.scrollTo(0,0);document.querySelectorAll('.tabview').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='docs')loadDocs();if(id==='register')renderPTW();if(id==='isolation')renderIsolation();if(id==='confined')renderConfined()}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+document.querySelectorAll('.tabs button[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function dateToday(){let d=new Date(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${d.getFullYear()}-${m}-${day}`}
 function nextNo(date){let d=new Date(date+'T12:00:00'),mm=String(d.getMonth()+1).padStart(2,'0'),yy=String(d.getFullYear()).slice(-2),prefix=`SR-${mm}/${yy}-`;let nums=[...ARCHIVE.ptw.map(x=>x.no),...newPermits.map(x=>x.no)].filter(x=>String(x||'').startsWith(prefix)).map(x=>parseInt(String(x).split('-').pop(),10)).filter(Number.isFinite);return prefix+String(Math.max(0,...nums)+1).padStart(3,'0')}
 let editing=null;
