@@ -135,7 +135,17 @@ input,select,textarea,.field input,.field select,.field textarea{font-size:16px}
 <path d="M270 148H345V180H270Z" fill="#f5b51b"/>
 <g transform="translate(455 300) rotate(35)"><path d="M0 0H22V120L11 145L0 120Z" fill="#f5b51b"/><path d="M0 0H22V22H0Z" fill="#0b192d"/></g>
 </svg><span class="gate-text"><b>Sahə sənədləri</b><span class="gate-sub">Lazım olan forma bir klik uzaqlıqda</span><span class="gate-chips"><i>Checklist</i><i>Formalar</i><i>TRA</i><i>CarKm</i></span><span class="gate-go">Sənədləri aç</span></span></button>
+<button type="button" class="gate" onclick="showTab('routine')" style="background:linear-gradient(160deg,#1f6f5b,#102a44);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;border:0"><span style="font-size:64px">🛠️</span><b style="font-size:24px">Rutin işlər</b><span>Permit tələb olunmayan işlər</span></button>
 </div></section>
+<section id="routine" class="tabview hidden"><style>.gates{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))!important}</style>
+<button type="button" class="btn light" onclick="showTab('dashboard')">← Əsas ekran</button>
+<form id="rtForm" class="panel"><h2>Rutin işlər (Permit tələb olunmur)</h2>
+<div class="field"><label>Tarix</label><input id="rtDate" type="date" required></div>
+<div class="field"><label>Görülən iş</label><input id="rtWork" required></div>
+<div class="field"><label>Yer</label><input id="rtPlace"></div>
+<div class="field"><label>Məsul şəxs</label><input id="rtWho"></div>
+<div class="field"><label>Qeyd</label><input id="rtNote"></div>
+<button class="btn primary">Yadda saxla</button></form><div id="rtList" class="panel"></div></section>
 <section id="ptw" class="tabview hidden">
 <div class="hero">
   <div class="hero-copy"><div class="eyebrow">AAS-ATE SERENJA · HSE CONTROL</div><h2>Permit to Work</h2>
@@ -382,6 +392,41 @@ askCode(files.length+' sənəd yüklənəcək','Yüklə',async()=>{$('docUp').di
 const lock=document.createElement('div');lock.className='no-print';lock.style.cssText='position:fixed;inset:0;z-index:99;background:#173b5e;display:flex;align-items:center;justify-content:center;padding:20px';
 lock.innerHTML='<form class="panel" style="width:100%;max-width:340px"><h2>Serenja İdarə Paneli</h2><div class="field"><label for="pw">Parol</label><input id="pw" type="password" required autofocus></div><p id="pwErr" role="alert" style="color:#b42318"></p><button class="btn primary">Daxil ol</button></form>';
 document.body.append(lock);
+/* offline rejim */
+let routine=[],pass='',syncing=null;
+const jget=k=>JSON.parse(localStorage.getItem(k)||'[]'),jset=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const net=e=>e instanceof TypeError||e.status>=500;
+const online={ins:insertPermit,upd:updatePermit,del:no=>api(byNo(no),{method:'DELETE'})};
+const login=()=>auth('password',{email:SB_EMAIL,password:pass});
+function split(all){routine=all.filter(p=>p.kind==='routine');newPermits=all.filter(p=>p.kind!=='routine').sort((a,b)=>String(b.created||'').localeCompare(String(a.created||'')))}
+function cache(no,p){const a=jget('serenja_cache').filter(x=>x.no!==no);if(p)a.push(p);jset('serenja_cache',a)}
+function sync(){return syncing||(syncing=(async()=>{if(!session)await login();let q;while((q=jget('serenja_q')).length){const o=q[0];if(o.m==='ins'){const was=o.p.no;await online.ins(o.p);if(o.p.no!==was){cache(was);cache(o.p.no,o.p)}q=jget('serenja_q');q.slice(1).forEach(x=>{if(x.no===was){x.no=o.p.no;if(x.p)x.p.no=o.p.no}})}else{if(o.m==='upd')await online.upd(o.no,o.p);else await online.del(o.no);q=jget('serenja_q')}q.shift();jset('serenja_q',q)}})().finally(()=>syncing=null))}
+async function write(m,no,p){let queued=true;if(!jget('serenja_q').length){try{if(!session)await login();if(m==='ins')await online.ins(p);else if(m==='upd')await online.upd(no,p);else await online.del(no);queued=false}catch(e){if(!net(e))throw e}}
+if(queued){const q=jget('serenja_q');q.push({m,no,p});jset('serenja_q',q)}
+if(m!=='ins')cache(no);if(p)cache(p.no,p);badge();if(queued)sync().then(badge).catch(badge)}
+insertPermit=p=>write('ins',p.no,p);
+updatePermit=(no,p)=>write('upd',no,p);
+deletePermit=async p=>{try{await write('del',p.no)}catch(e){alert('Silinmədi: '+e.message);return}newPermits=newPermits.filter(x=>x.no!==p.no);resetForm();renderHome();renderPTW()};
+loadPermits=async()=>{try{if(!syncing)await sync().catch(e=>{if(!net(e))console.warn(e)});if(!session)await login();let all=[];for(let o=0;;o+=1000){const a=await api(TBL+'?select=data&order=no&limit=1000&offset='+o);all.push(...a.map(x=>x.data));if(a.length<1000)break}const m=new Map(all.map(x=>[x.no,x]));jget('serenja_q').forEach(o=>{if(o.m!=='ins')m.delete(o.no);if(o.p)m.set(o.p.no,o.p)});jset('serenja_cache',[...m.values()])}catch(e){if(!net(e))console.warn(e)}split(jget('serenja_cache'));badge();renderRt()};
+function badge(){let b=$('netBadge');if(!b){b=document.createElement('div');b.id='netBadge';b.className='no-print';b.style.cssText='position:fixed;right:10px;bottom:10px;z-index:97;padding:6px 10px;border-radius:8px;background:#102a44;color:#fff;font-size:13px';document.body.append(b)}const n=jget('serenja_q').length;b.textContent=(navigator.onLine&&session?'Online':'Offline')+(n?' · göndərilməyib: '+n:'')}
+function renderRt(){$('rtList').innerHTML=routine.length?'':'<p class="muted">Hələ qeyd yoxdur.</p>';[...routine].sort((a,b)=>b.date.localeCompare(a.date)).forEach(r=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<div><b>${esc(r.date.split('-').reverse().join('.'))}</b> ${esc(r.work)}<br><span class="muted">${esc([r.place,r.who,r.note].filter(Boolean).join(' · '))}</span></div>`;const x=document.createElement('button');x.type='button';x.className='btn light';x.textContent='Sil';x.onclick=async()=>{if(!confirm('Bu qeyd silinsin?'))return;try{await write('del',r.no)}catch(e){alert('Silinmədi: '+e.message);return}routine=routine.filter(y=>y.no!==r.no);renderRt()};d.append(x);$('rtList').append(d)})}
+$('rtForm').addEventListener('submit',async e=>{e.preventDefault();const r={kind:'routine',no:'RT-'+Date.now(),date:$('rtDate').value,work:$('rtWork').value,place:$('rtPlace').value,who:$('rtWho').value,note:$('rtNote').value};try{await write('ins',r.no,r)}catch(err){alert('Yadda saxlanmadı: '+err.message);return}routine.push(r);$('rtForm').reset();$('rtDate').value=dateToday();renderRt()});
+$('rtDate').value=dateToday();
+const tab0=showTab;showTab=id=>{tab0(id);if(id==='routine'){document.querySelector('.tabs').classList.add('hidden');renderRt()}};
+addEventListener('online',()=>refresh().then(badge));addEventListener('offline',badge);
+/* kompüterdəki sənədlər qovluğu */
+(()=>{const box=document.createElement('div');box.className='panel';box.innerHTML='<h2>Kompüterdəki sənədlər (offline)</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="locShow">Sənədləri göstər</button><button type="button" class="btn light" id="locPick">Qovluğu seç / dəyiş</button></div><p id="locMsg" class="muted"></p><input id="locFind" placeholder="Ada görə axtar" hidden><div id="locList"></div>';
+$('docs').prepend(box);
+const db=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('serenja_local',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('s',mode),r=fn(t.objectStore('s'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)}});
+let dir=null,files=[];db('readonly',x=>x.get('dir')).then(h=>dir=h||null).catch(()=>{});
+async function scan(h,path){for await(const e of h.values()){if(e.kind==='directory')await scan(e,path+e.name+' / ');else if(!e.name.startsWith('~$'))files.push({name:path+e.name,h:e})}}
+function draw(){const q=$('locFind').value.toLowerCase();$('locList').replaceChildren(...files.filter(f=>f.name.toLowerCase().includes(q)).map(f=>{const b=document.createElement('button');b.type='button';b.className='btn light';b.style.cssText='display:block;width:100%;text-align:left;margin-top:6px';b.textContent=f.name;b.onclick=()=>open1(f);return b}))}
+async function open1(f){try{const file=await f.h.getFile(),url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;if(/\.(pdf|png|jpe?g|txt)$/i.test(file.name))a.target='_blank';else a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(e){$('locMsg').textContent='Fayl açılmadı: '+e.message}}
+async function show(pick){if(!window.showDirectoryPicker){$('locMsg').textContent='Bu funksiya yalnız Edge və ya Chrome-da işləyir.';return}
+try{if(pick||!dir){dir=await showDirectoryPicker();db('readwrite',x=>x.put(dir,'dir')).catch(()=>{})}else if(await dir.queryPermission()!=='granted'&&await dir.requestPermission()!=='granted')return;
+$('locMsg').textContent='Oxunur...';files=[];await scan(dir,'');files.sort((a,b)=>a.name.localeCompare(b.name));$('locMsg').textContent=dir.name+': '+files.length+' fayl';$('locFind').hidden=false;draw()}
+catch(e){if(e.name!=='AbortError')$('locMsg').textContent='Qovluq oxunmadı: '+e.message}}
+$('locShow').onclick=()=>show(false);$('locPick').onclick=()=>show(true);$('locFind').oninput=draw})();
 const un64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 lock.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const err=$('pwErr');err.textContent='Yoxlanılır...';
 try{const base=await crypto.subtle.importKey('raw',new TextEncoder().encode($('pw').value.trim()),'PBKDF2',false,['deriveKey']);
@@ -389,8 +434,10 @@ const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un64(
 ARCHIVE=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(ENC.i)},key,un64(ENC.d))));}
 catch{err.textContent='Parol düzgün deyil. Yenidən yoxlayın.';return}
 err.textContent='Bazaya qoşulur...';
-try{await auth('password',{email:SB_EMAIL,password:$('pw').value.trim()});await migrate();await loadPermits()}
-catch(e){session=null;err.textContent=e.status===400?'Supabase istifadəçisi və ya parolu uyğun gəlmir.':'Bazaya qoşulmaq olmadı ('+e.message+'). İnterneti və cədvəli yoxlayın.';return}
+pass=$('pw').value.trim();
+try{await login();await migrate()}
+catch(e){session=null;if(!net(e)){err.textContent=e.status===400?'Supabase istifadəçisi və ya parolu uyğun gəlmir.':'Bazaya qoşulmaq olmadı ('+e.message+').';return}}
+await loadPermits();
 lock.remove();start();});
 
 function syncUI(){document.querySelectorAll('.group').forEach(g=>{const n=g.querySelectorAll('input:checked').length;g.querySelector('.num').textContent=n||''});document.querySelectorAll('.tile').forEach(t=>{const on=t.querySelector('span').textContent===curTpl;t.classList.toggle('selected',on);t.setAttribute('aria-pressed',on)})}
