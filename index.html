@@ -103,7 +103,15 @@ input,select,textarea,.field input,.field select,.field textarea{font-size:16px}
 .glasshome:focus-visible{outline:3px solid #f5b51b;outline-offset:3px}
 @media(max-width:600px){.glasshome{padding:9px 13px;gap:8px}}
 @media(prefers-reduced-motion:reduce){.glasshome{transition:none}}
-</style></head><body>
+</style><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>@media screen{
+body,body *:not(.paper):not(.paper *):not(svg *){font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif!important}
+h1,h2,h3,h4,legend,.section-title,.gate b{font-weight:700!important}
+label{font-weight:600}
+body{-webkit-font-smoothing:antialiased}
+}</style>
+</head><body>
 <header><div><h1><button type="button" class="glasshome" onclick="showTab('dashboard')" title="Ana səhifəyə qayıt"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>AAS-ATE SERENJA İDARƏ PANELİ</span></button></h1><small>PTW və sahə sənədləri</small></div><div><small>Şirkət formasına uyğun prototip</small></div></header>
 <div class="wrap no-print">
 <div class="tabs hidden"><button type="button" onclick="goBack()">← Geri</button><button data-tab="ptw">Serenja PTW</button><button data-tab="create">Yeni PTW</button><button data-tab="register">PTW reyestri</button><button data-tab="isolation">Enerji təcridi</button><button data-tab="confined">Qapalı sahə</button><button data-tab="backup">Arxiv və ehtiyat nüsxə</button></div>
